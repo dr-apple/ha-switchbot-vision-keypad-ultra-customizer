@@ -93,7 +93,15 @@ Alle Bridges verwenden **dieselben** Event-Namen (also eine gemeinsame Personent
 
 ## Beispiel-Dashboard
 
-Die Geräteseite zeigt schon alles, aber eine eigene Dashboard-Ansicht gruppiert es für den Alltag besser – ein Block pro Person und das Credential-Raster aufgeteilt in einen Block pro Methode (wie die Slots am Keypad organisiert sind):
+So baust du die Ansicht nach – ohne zusätzliche Karten, nur mit Bordmitteln von Home Assistant:
+
+1. Einstellungen → Dashboards → Dashboard hinzufügen (oder ein bestehendes öffnen).
+2. Oben rechts ⋮ → Rohkonfiguration bearbeiten, den Inhalt unten komplett einfügen und speichern.
+3. Entity-IDs prüfen: Die Namen hängen davon ab, wie du Personen und Keypads benannt hast. Suche unter Einstellungen → Entitäten nach `person_1`, `slot_0` oder `aktion`, und passe die Einträge an.
+4. `lock.DEIN_SCHLOSS` im Zugriffsprotokoll durch dein Schloss ersetzen.
+5. Hast du nur ein Keypad, entfernst du die Zeilen für Keypad 2. Hast du weniger Personen, entfernst du die überzähligen Person-Blöcke.
+
+Die Geräteseite zeigt zwar schon alles, aber diese Ansicht gruppiert es für den Alltag: Keypads, Türsensoren, ein Block pro Person und das Credential-Raster mit einem Block pro Methode.
 
 ```yaml
 type: sections
@@ -101,75 +109,293 @@ title: Schließsystem
 path: schliesssystem
 icon: mdi:door-closed-lock
 max_columns: 3
+dense_section_placement: true
 sections:
-  - type: grid
-    cards:
-      - type: heading
-        heading: Person 1
-        icon: mdi:account-key
-      - type: entities
-        title: Person 1
-        show_header_toggle: false
-        entities:
-          - entity: switch.keypad_person_router_person_1_aktiv
-            name: Aktiv
-          - entity: select.switchbot_vision_keypad_ultra_customizer_person_1_skript
-            name: Skript
-          - entity: text.switchbot_vision_keypad_ultra_customizer_keypad_1_quelle_id
-            name: "Keypad 1 (Quelle-ID)"
-          - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_schloss_1
-            name: "Keypad 1 → Schloss 1"
-          - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_schloss_2
-            name: "Keypad 1 → Schloss 2"
-          - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_aktion
-            name: "Keypad 1 → Aktion"
-          - entity: text.switchbot_vision_keypad_ultra_customizer_keypad_2_quelle_id
-            name: "Keypad 2 (Quelle-ID)"
-          - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_1_schloss_1
-            name: "Keypad 2 → Schloss 1"
-          - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_1_aktion
-            name: "Keypad 2 → Aktion"
-  - type: grid
-    cards:
-      - type: heading
-        heading: Gesicht
-        icon: mdi:face-recognition
-      - type: entities
-        title: Gesicht
-        show_header_toggle: false
-        entities:
-          - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_0
-            name: Slot 0
-          - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_1
-            name: Slot 1
-  - type: grid
-    cards:
-      - type: heading
-        heading: Fingerabdruck
-        icon: mdi:fingerprint
-      - type: entities
-        title: Fingerabdruck
-        show_header_toggle: false
-        entities:
-          - entity: select.switchbot_vision_keypad_ultra_customizer_fingerabdruck_slot_0
-            name: Slot 0
-  - type: grid
-    column_span: 3
-    cards:
-      - type: heading
-        heading: Zugriffsprotokoll
-        icon: mdi:history
-      - type: logbook
-        title: Wer hat es benutzt
-        entities:
-          - lock.tor_tor_lock_ultra
-        hours_to_show: 168
-        grid_options:
-          columns: full
-          rows: 6
+- type: grid
+  cards:
+  - type: heading
+    heading: Keypads
+    icon: mdi:dialpad
+  - type: entities
+    title: Keypads
+    show_header_toggle: false
+    entities:
+    - entity: text.switchbot_vision_keypad_ultra_customizer_keypad_1_quelle_id
+      name: Keypad 1 – Quelle-ID
+    - entity: text.switchbot_vision_keypad_ultra_customizer_keypad_2_quelle_id
+      name: Keypad 2 – Quelle-ID
+    - entity: select.switchbot_vision_keypad_ultra_customizer_re_arm_button
+      name: Scharf-schalten-Knopf
+    - entity: select.switchbot_vision_keypad_ultra_customizer_notify_ziel
+      name: Benachrichtigungsziel
+- type: grid
+  cards:
+  - type: heading
+    heading: Tür-Sensoren
+    icon: mdi:door
+  - type: entities
+    title: Tür-Sensoren
+    show_header_toggle: false
+    entities:
+    - entity: select.switchbot_vision_keypad_ultra_customizer_tursensor_1_sensor
+      name: Türsensor 1
+    - entity: select.switchbot_vision_keypad_ultra_customizer_tursensor_2_sensor
+      name: Türsensor 2
+- type: grid
+  cards:
+  - type: heading
+    heading: Person 1
+    icon: mdi:account-key
+  - type: entities
+    title: Person 1
+    show_header_toggle: false
+    entities:
+    - entity: text.switchbot_vision_keypad_ultra_customizer_person_1_name
+      name: Name
+    - entity: switch.keypad_person_router_person_1_aktiv
+      name: Aktiv
+    - entity: select.switchbot_vision_keypad_ultra_customizer_person_1_skript
+      name: Skript
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_schloss_1
+      name: Keypad 1 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_aktion
+      name: Keypad 1 → Aktion
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_1_schloss_1
+      name: Keypad 2 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_1_aktion
+      name: Keypad 2 → Aktion
+- type: grid
+  cards:
+  - type: heading
+    heading: Person 2
+    icon: mdi:account-key
+  - type: entities
+    title: Person 2
+    show_header_toggle: false
+    entities:
+    - entity: text.switchbot_vision_keypad_ultra_customizer_person_2_name
+      name: Name
+    - entity: switch.keypad_person_router_person_2_aktiv
+      name: Aktiv
+    - entity: select.switchbot_vision_keypad_ultra_customizer_person_2_skript
+      name: Skript
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_2_schloss_1
+      name: Keypad 1 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_2_aktion
+      name: Keypad 1 → Aktion
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_2_schloss_1
+      name: Keypad 2 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_2_aktion
+      name: Keypad 2 → Aktion
+- type: grid
+  cards:
+  - type: heading
+    heading: Person 3
+    icon: mdi:account-key
+  - type: entities
+    title: Person 3
+    show_header_toggle: false
+    entities:
+    - entity: text.switchbot_vision_keypad_ultra_customizer_person_3_name
+      name: Name
+    - entity: switch.keypad_person_router_person_3_aktiv
+      name: Aktiv
+    - entity: select.switchbot_vision_keypad_ultra_customizer_person_3_skript
+      name: Skript
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_3_schloss_1
+      name: Keypad 1 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_3_aktion
+      name: Keypad 1 → Aktion
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_3_schloss_1
+      name: Keypad 2 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_3_aktion
+      name: Keypad 2 → Aktion
+- type: grid
+  cards:
+  - type: heading
+    heading: Person 4
+    icon: mdi:account-key
+  - type: entities
+    title: Person 4
+    show_header_toggle: false
+    entities:
+    - entity: text.switchbot_vision_keypad_ultra_customizer_person_4_name
+      name: Name
+    - entity: switch.keypad_person_router_person_4_aktiv
+      name: Aktiv
+    - entity: select.switchbot_vision_keypad_ultra_customizer_person_4_skript
+      name: Skript
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_4_schloss_1
+      name: Keypad 1 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_4_aktion
+      name: Keypad 1 → Aktion
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_4_schloss_1
+      name: Keypad 2 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_4_aktion
+      name: Keypad 2 → Aktion
+- type: grid
+  cards:
+  - type: heading
+    heading: Person 5
+    icon: mdi:account-key
+  - type: entities
+    title: Person 5
+    show_header_toggle: false
+    entities:
+    - entity: text.switchbot_vision_keypad_ultra_customizer_person_5_name
+      name: Name
+    - entity: switch.keypad_person_router_person_5_aktiv
+      name: Aktiv
+    - entity: select.switchbot_vision_keypad_ultra_customizer_person_5_skript
+      name: Skript
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_5_schloss_1
+      name: Keypad 1 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_5_aktion
+      name: Keypad 1 → Aktion
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_5_schloss_1
+      name: Keypad 2 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_5_aktion
+      name: Keypad 2 → Aktion
+- type: grid
+  cards:
+  - type: heading
+    heading: Person 6
+    icon: mdi:account-key
+  - type: entities
+    title: Person 6
+    show_header_toggle: false
+    entities:
+    - entity: text.switchbot_vision_keypad_ultra_customizer_person_6_name
+      name: Name
+    - entity: switch.keypad_person_router_person_6_aktiv
+      name: Aktiv
+    - entity: select.switchbot_vision_keypad_ultra_customizer_person_6_skript
+      name: Skript
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_6_schloss_1
+      name: Keypad 1 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_6_aktion
+      name: Keypad 1 → Aktion
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_6_schloss_1
+      name: Keypad 2 → Schloss
+    - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_2_person_6_aktion
+      name: Keypad 2 → Aktion
+- type: grid
+  cards:
+  - type: heading
+    heading: PIN
+    icon: mdi:form-textbox-password
+  - type: entities
+    title: PIN
+    show_header_toggle: false
+    entities:
+    - entity: select.switchbot_vision_keypad_ultra_customizer_pin_slot_0
+      name: Slot 0
+    - entity: select.switchbot_vision_keypad_ultra_customizer_pin_slot_1
+      name: Slot 1
+    - entity: select.switchbot_vision_keypad_ultra_customizer_pin_slot_2
+      name: Slot 2
+    - entity: select.switchbot_vision_keypad_ultra_customizer_pin_slot_3
+      name: Slot 3
+    - entity: select.switchbot_vision_keypad_ultra_customizer_pin_slot_4
+      name: Slot 4
+    - entity: select.switchbot_vision_keypad_ultra_customizer_pin_slot_5
+      name: Slot 5
+- type: grid
+  cards:
+  - type: heading
+    heading: NFC-Karte
+    icon: mdi:card-account-details
+  - type: entities
+    title: NFC-Karte
+    show_header_toggle: false
+    entities:
+    - entity: select.switchbot_vision_keypad_ultra_customizer_nfc_slot_0
+      name: Slot 0
+    - entity: select.switchbot_vision_keypad_ultra_customizer_nfc_slot_1
+      name: Slot 1
+    - entity: select.switchbot_vision_keypad_ultra_customizer_nfc_slot_2
+      name: Slot 2
+    - entity: select.switchbot_vision_keypad_ultra_customizer_nfc_slot_3
+      name: Slot 3
+    - entity: select.switchbot_vision_keypad_ultra_customizer_nfc_slot_4
+      name: Slot 4
+    - entity: select.switchbot_vision_keypad_ultra_customizer_nfc_slot_5
+      name: Slot 5
+- type: grid
+  cards:
+  - type: heading
+    heading: Fingerabdruck
+    icon: mdi:fingerprint
+  - type: entities
+    title: Fingerabdruck
+    show_header_toggle: false
+    entities:
+    - entity: select.switchbot_vision_keypad_ultra_customizer_fingerabdruck_slot_0
+      name: Slot 0
+    - entity: select.switchbot_vision_keypad_ultra_customizer_fingerabdruck_slot_1
+      name: Slot 1
+    - entity: select.switchbot_vision_keypad_ultra_customizer_fingerabdruck_slot_2
+      name: Slot 2
+    - entity: select.switchbot_vision_keypad_ultra_customizer_fingerabdruck_slot_3
+      name: Slot 3
+    - entity: select.switchbot_vision_keypad_ultra_customizer_fingerabdruck_slot_4
+      name: Slot 4
+    - entity: select.switchbot_vision_keypad_ultra_customizer_fingerabdruck_slot_5
+      name: Slot 5
+- type: grid
+  cards:
+  - type: heading
+    heading: Gesicht
+    icon: mdi:face-recognition
+  - type: entities
+    title: Gesicht
+    show_header_toggle: false
+    entities:
+    - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_0
+      name: Slot 0
+    - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_1
+      name: Slot 1
+    - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_2
+      name: Slot 2
+    - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_3
+      name: Slot 3
+    - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_4
+      name: Slot 4
+    - entity: select.switchbot_vision_keypad_ultra_customizer_gesicht_slot_5
+      name: Slot 5
+- type: grid
+  cards:
+  - type: heading
+    heading: Handvene
+    icon: mdi:hand-back-right
+  - type: entities
+    title: Handvene
+    show_header_toggle: false
+    entities:
+    - entity: select.switchbot_vision_keypad_ultra_customizer_handvene_slot_0
+      name: Slot 0
+    - entity: select.switchbot_vision_keypad_ultra_customizer_handvene_slot_1
+      name: Slot 1
+    - entity: select.switchbot_vision_keypad_ultra_customizer_handvene_slot_2
+      name: Slot 2
+    - entity: select.switchbot_vision_keypad_ultra_customizer_handvene_slot_3
+      name: Slot 3
+    - entity: select.switchbot_vision_keypad_ultra_customizer_handvene_slot_4
+      name: Slot 4
+    - entity: select.switchbot_vision_keypad_ultra_customizer_handvene_slot_5
+      name: Slot 5
+- type: grid
+  column_span: 3
+  cards:
+  - type: heading
+    heading: Zugriffsprotokoll
+    icon: mdi:history
+  - type: logbook
+    title: Wer hat aufgeschlossen
+    entities:
+    - lock.DEIN_SCHLOSS
+    hours_to_show: 168
 ```
-
-Die Blöcke „Gesicht“/„Fingerabdruck“ für PIN und NFC und den Block „Person 1“ pro Person duplizieren – so viele, wie du tatsächlich eingerichtet hast.
 
 ## Beispiel-Automation
 

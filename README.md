@@ -31,8 +31,7 @@ directly to "who unlocked" with a flat list of helpers gets confusing fast.
 This integration fixes that with a few small, fixed tables — all fully live
 on the device page, nothing hidden behind a settings dialog:
 
-- **6 persons.** Each with a name, an optional script to also run, and a
-  dashboard-visible on/off switch. Person identity is shared across every
+- **6 persons.** Each with a name and a dashboard-visible on/off switch. Person identity is shared across every
   keypad — the same person table and the same access log apply no matter
   which physical keypad recognized them.
 - **Up to 2 keypads.** Each with a **Quelle-ID** (source id) that must match
@@ -51,8 +50,8 @@ on the device page, nothing hidden behind a settings dialog:
 On every unlock/lock/doorbell event the integration resolves the person,
 logs the access to the Logbook, sends a push notification (if configured),
 and — if that person's switch is on — runs the lock action configured for
-*that person on the keypad the event came from*, plus the person's optional
-script. Everything is logged regardless of the switch, so turning someone
+*that person on the keypad the event came from*, or, if the action is set to
+"run script", the script configured for that keypad × person pair. Everything is logged regardless of the switch, so turning someone
 off (a cleaner between visits, a kid grounded from the garden gate) never
 loses access history. An event whose `source_id` matches no configured
 keypad is still logged and notified, just with no lock action taken.
@@ -95,7 +94,6 @@ folder and restart Home Assistant.
 3. Open the device page. Everything else is configured right there, as
    regular entities:
    - **Person N Name** (text) — who this is. Shared across every keypad.
-   - **Person N Skript** (select) — an optional script to also run. Shared.
    - **Person N aktiv** (switch) — suspend this person's actions everywhere
      without touching their configuration; access is still logged either
      way. Shared.
@@ -110,12 +108,16 @@ folder and restart Home Assistant.
      *this keypad* triggers when it recognizes person M.
    - **Keypad N Person M Aktion** (select) — Öffnen / Entriegeln /
      Verriegeln, applied to every lock configured above for that
-     keypad+person pair.
+     keypad+person pair. Also "Skript ausführen": then the keypad+person
+     script runs instead of the lock actions.
+   - **Keypad N Person M Skript** (select) — the script used by the
+     "Skript ausführen" action. Per keypad × person, not per person.
    - **Door sensor 1–4 Lock / Sensor** (selects, optional) — maps a lock to
      its door contact. Before an unlock or lock action runs, the door must
      read closed; if it is open, the action is skipped and logged. Without a
      mapping, a `door` binary sensor on the lock's own device is detected
-     automatically. "— Deaktiviert —" turns the check off for that lock.
+     automatically. "— Deaktiviert —" turns the check off for that lock. If neither
+     a mapping nor such a sensor exists, no door condition applies.
    - **Rearm button** (select, optional) — a button entity (e.g. "Scharf
      schalten") pressed 3 seconds after each access event. Detected by name
      (`scharf_schalten`, `rearm`) when not set.
@@ -157,6 +159,14 @@ switchbot_keypad_bridge:
 
 All bridges use the **same** event names (so they share one person table
 and one access log) but each bridge's own fixed `source_id` string.
+
+## Door buzzer and locks without "open"
+
+Any `lock.*` entity can be a target. A common case is a door buzzer: a switch
+wrapped as a lock via Home Assistant's *switch as X* helper. Such a lock
+supports only lock/unlock, so the integration falls back from "Öffnen"
+(open) to "Entriegeln" (unlock) for that lock. The rest of the keypad + person
+pair (other targets, the door sensor check, logbook) works the same.
 
 ## Example dashboard
 
@@ -221,8 +231,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_1_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_1_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_aktion
@@ -244,8 +252,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_2_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_2_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_2_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_2_aktion
@@ -267,8 +273,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_3_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_3_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_3_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_3_aktion
@@ -290,8 +294,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_4_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_4_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_4_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_4_aktion
@@ -313,8 +315,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_5_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_5_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_5_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_5_aktion
@@ -336,8 +336,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_6_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_6_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_6_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_6_aktion

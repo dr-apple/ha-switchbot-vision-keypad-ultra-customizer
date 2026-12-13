@@ -22,11 +22,11 @@ Bridges wie switchbot-keypad-bridge feuern pro Entriegelung ein Event mit `metho
 
 Diese Integration löst das mit ein paar kleinen, festen Tabellen – alle live auf der Geräteseite, nichts versteckt in einem Einstellungsdialog:
 
-- **6 Personen.** Jeweils mit Name, optionalem Skript und einem Ein/Aus-Schalter fürs Dashboard. Die Personen gelten für alle Keypads – dieselbe Personentabelle und dasselbe Zugriffsprotokoll, egal welches Keypad jemanden erkannt hat.
+- **6 Personen.** Jeweils mit Name und einem Ein/Aus-Schalter fürs Dashboard. Die Personen gelten für alle Keypads – dieselbe Personentabelle und dasselbe Zugriffsprotokoll, egal welches Keypad jemanden erkannt hat.
 - **Bis zu 2 Keypads.** Jedes mit einer **Quelle-ID**, die zum Feld `source_id` im Event der Bridge passen muss – so lassen sich zwei Keypads mit demselben Event-Typ unterscheiden. Für jedes Paar Keypad × Person bis zu 3 Zielschlösser und eine Aktion (Öffnen / Entriegeln / Verriegeln) für alle. Was das Credential einer Person auslöst, hängt also davon ab, *welches Keypad* sie erkannt hat (z. B. öffnet das Tor-Keypad Tor + Haustür zusammen, das Haustür-Keypad nur die Haustür).
 - **Ein Credential-Raster.** Für jedes Paar (Methode, Slot) – 5 Methoden × 6 Slots (`palm` = Handvene) – wählt ein Dropdown, zu welcher der 6 Personen es gehört. Ebenfalls für alle Keypads gemeinsam: Wer auf einem zweiten Keypad im selben Slot angelernt wird, braucht hier keine weitere Einstellung.
 
-Bei jedem Entriegeln-/Verriegeln-/Klingel-Event ermittelt die Integration die Person, schreibt den Zugriff ins Logbuch, sendet eine Push-Meldung (falls eingerichtet) und führt – wenn der Schalter der Person an ist – die Schlossaktion aus, die *für diese Person an genau diesem Keypad* eingestellt ist, plus das optionale Skript der Person. Protokolliert wird immer, unabhängig vom Schalter: Wer jemanden abschaltet (die Putzhilfe zwischen den Terminen, ein Kind mit Gartentor-Verbot), verliert also keine Zugriffshistorie. Ein Event, dessen `source_id` zu keinem Keypad passt, wird trotzdem protokolliert und gemeldet – nur ohne Schlossaktion.
+Bei jedem Entriegeln-/Verriegeln-/Klingel-Event ermittelt die Integration die Person, schreibt den Zugriff ins Logbuch, sendet eine Push-Meldung (falls eingerichtet) und führt – wenn der Schalter der Person an ist – die Schlossaktion aus, die *für diese Person an genau diesem Keypad* eingestellt ist, Ist als Aktion „Skript ausführen“ gewählt, startet stattdessen das Skript dieses Keypad-Person-Paars. Protokolliert wird immer, unabhängig vom Schalter: Wer jemanden abschaltet (die Putzhilfe zwischen den Terminen, ein Kind mit Gartentor-Verbot), verliert also keine Zugriffshistorie. Ein Event, dessen `source_id` zu keinem Keypad passt, wird trotzdem protokolliert und gemeldet – nur ohne Schlossaktion.
 
 **Bewusst nicht dynamisch.** Sechs Personen, zwei Keypads, fünf Methoden, sechs Slots, je drei Schlösser – fest. Kein „weitere Person/weiteres Keypad hinzufügen“-Dialog, der gepflegt werden muss. Wer mehr braucht, erhöht die Konstanten in `const.py`; es skaliert genauso.
 
@@ -50,12 +50,12 @@ Den Ordner `custom_components/keypad_router` nach `config/custom_components/` ko
 2. Die drei Event-Typen der Bridge eintragen (Standardwerte passen zu switchbot-keypad-bridge: `esphome.switchbot_keypad_unlock`, `esphome.switchbot_keypad_lock`, `esphome.switchbot_keypad_doorbell`) und optional ein Notify-Ziel für Push-Meldungen.
 3. Die Geräteseite öffnen. Alles Weitere wird dort als normale Entitäten eingestellt:
    - **Person N Name** (Text) – wer das ist. Für alle Keypads.
-   - **Person N Skript** (Auswahl) – optionales zusätzliches Skript. Für alle Keypads.
-   - **Person N aktiv** (Schalter) – Aktionen dieser Person überall aussetzen, ohne ihre Einstellungen anzufassen; protokolliert wird trotzdem. Für alle Keypads.
+    - **Person N aktiv** (Schalter) – Aktionen dieser Person überall aussetzen, ohne ihre Einstellungen anzufassen; protokolliert wird trotzdem. Für alle Keypads.
    - **\<Methode> Slot \<N>** (Auswahl, ein Satz fürs ganze Gerät) – zu welcher Person ein Credential aus Methode + Slot gehört. Für alle Keypads.
    - **Keypad N Quelle-ID** (Text) – eine kurze ID (z. B. `tor`, `haustuer`). Denselben Text in der YAML dieser Bridge als `source_id` in den Events `on_unlock`/`on_lock`/`on_doorbell` eintragen (siehe Beispiel unten). So unterscheidet der Router zwei Keypads, die denselben Event-Typ feuern.
    - **Keypad N Person M Schloss 1/2/3** (Auswahl) – bis zu drei Schlösser, die *dieses Keypad* auslöst, wenn es Person M erkennt.
-   - **Keypad N Person M Aktion** (Auswahl) – Öffnen / Entriegeln / Verriegeln, gilt für alle oben gewählten Schlösser dieses Paars.
+   - **Keypad N Person M Aktion** (Auswahl) – Öffnen / Entriegeln / Verriegeln, gilt für alle oben gewählten Schlösser dieses Paars. Zusätzlich „Skript ausführen“: dann läuft das Skript dieses Paars statt der Schlossaktionen.
+   - **Keypad N Person M Skript** (Auswahl) – das Skript, das bei der Aktion „Skript ausführen“ startet. Pro Keypad × Person, nicht pro Person.
    - **Tür-Sensor 1–4 Schloss / Sensor** (Auswahl, optional) – ordnet einem Schloss seinen Türkontakt zu. Vor jeder Ent- oder Verriegelung muss die Tür geschlossen sein; ist sie offen, wird die Aktion übersprungen und protokolliert. Ohne Zuordnung wird ein Tür-`binary_sensor` am Gerät des Schlosses automatisch erkannt. „— Deaktiviert —“ schaltet die Prüfung für dieses Schloss ab.
    - **Scharf-schalten-Knopf** (Auswahl, optional) – ein Knopf (z. B. „Scharf schalten“), der 3 Sekunden nach jedem Zugriff gedrückt wird. Ohne Auswahl wird er über den Namen erkannt (`scharf_schalten`, `rearm`).
    - **Keypad N Klingel** (Knopf) – löst denselben Weg aus wie ein echter Klingeldruck, zum Testen von Meldungen und Automationen direkt vom Dashboard.
@@ -92,6 +92,14 @@ switchbot_keypad_bridge:
 ```
 
 Alle Bridges verwenden **dieselben** Event-Namen (also eine gemeinsame Personentabelle und ein gemeinsames Zugriffsprotokoll), aber jede ihre eigene feste `source_id`.
+
+## Türsummer und Schlösser ohne Öffnen-Funktion
+
+Jede `lock.*`-Entität kann ein Ziel sein. Typisch ist ein Türsummer: ein
+Schalter, der über den Helfer *Schalter als X* als Schloss eingebunden ist.
+Ein solches Schloss kennt nur Verriegeln und Entriegeln. Deshalb wird
+„Öffnen“ für dieses Schloss automatisch zu „Entriegeln“. Die übrigen Ziele
+des Paars, die Türsensor-Prüfung und das Logbuch funktionieren gleich.
 
 ## Beispiel-Dashboard
 
@@ -156,8 +164,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_1_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_1_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_1_aktion
@@ -179,8 +185,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_2_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_2_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_2_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_2_aktion
@@ -202,8 +206,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_3_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_3_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_3_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_3_aktion
@@ -225,8 +227,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_4_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_4_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_4_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_4_aktion
@@ -248,8 +248,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_5_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_5_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_5_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_5_aktion
@@ -271,8 +269,6 @@ sections:
       name: Name
     - entity: switch.keypad_person_router_person_6_aktiv
       name: Aktiv
-    - entity: select.switchbot_vision_keypad_ultra_customizer_person_6_skript
-      name: Skript
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_6_schloss_1
       name: Keypad 1 → Schloss
     - entity: select.switchbot_vision_keypad_ultra_customizer_keypad_1_person_6_aktion

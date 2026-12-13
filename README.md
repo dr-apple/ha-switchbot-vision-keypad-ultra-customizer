@@ -7,7 +7,7 @@
 ![SwitchBot Vision Keypad Ultra Customizer](docs/images/banner.svg)
 
 A small Home Assistant integration that sits between a keypad bridge (e.g.
-[switchbot-keypad-bridge](https://github.com/pierluigizagaria/switchbot-keypad-bridge))
+[switchbot-keypad-bridge](https://github.com/dr-apple/switchbot-keypad-bridge))
 and your locks/scripts, and answers one question cleanly: **who used the
 keypad, and what should happen because of it?**
 

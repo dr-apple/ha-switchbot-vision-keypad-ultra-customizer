@@ -6,7 +6,7 @@
 
 ![SwitchBot Vision Keypad Ultra Customizer](docs/images/banner.svg)
 
-Eine kleine Home-Assistant-Integration zwischen einer Keypad-Bridge (z. B. [switchbot-keypad-bridge](https://github.com/pierluigizagaria/switchbot-keypad-bridge)) und deinen Schlössern/Skripten. Sie beantwortet eine Frage sauber: **Wer hat das Keypad benutzt – und was soll deshalb passieren?**
+Eine kleine Home-Assistant-Integration zwischen einer Keypad-Bridge (z. B. [switchbot-keypad-bridge](https://github.com/dr-apple/switchbot-keypad-bridge)) und deinen Schlössern/Skripten. Sie beantwortet eine Frage sauber: **Wer hat das Keypad benutzt – und was soll deshalb passieren?**
 
 Trotz des Namens ist sie nicht SwitchBot-spezifisch – jede Integration, die beim Entriegeln ein Event mit `method` und Credential-`index` feuert, funktioniert.
 

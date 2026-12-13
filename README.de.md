@@ -16,17 +16,17 @@ Trotz des Namens ist sie nicht SwitchBot-spezifisch – jede Integration, die be
 
 ## Warum
 
-Bridges wie switchbot-keypad-bridge feuern pro Entriegelung ein Event mit `method` (`pin` / `nfc` / `fingerprint` / `face`) und einem Credential-`index`. Dieser Index gilt **pro Methode** – Gesichts-Slot `0` und Fingerabdruck-Slot `0` sind zwei verschiedene Credentials, die zufällig dieselbe Nummer haben. Das direkt per Helfer-Liste auf „wer hat aufgeschlossen“ abzubilden, wird schnell unübersichtlich.
+Bridges wie switchbot-keypad-bridge feuern pro Entriegelung ein Event mit `method` (`pin` / `nfc` / `fingerprint` / `face` / `palm`) und einem Credential-`index`. Dieser Index gilt **pro Methode** – Gesichts-Slot `0` und Fingerabdruck-Slot `0` sind zwei verschiedene Credentials, die zufällig dieselbe Nummer haben. Das direkt per Helfer-Liste auf „wer hat aufgeschlossen“ abzubilden, wird schnell unübersichtlich.
 
 Diese Integration löst das mit ein paar kleinen, festen Tabellen – alle live auf der Geräteseite, nichts versteckt in einem Einstellungsdialog:
 
 - **6 Personen.** Jeweils mit Name, optionalem Skript und einem Ein/Aus-Schalter fürs Dashboard. Die Personen gelten für alle Keypads – dieselbe Personentabelle und dasselbe Zugriffsprotokoll, egal welches Keypad jemanden erkannt hat.
 - **Bis zu 2 Keypads.** Jedes mit einer **Quelle-ID**, die zum Feld `source_id` im Event der Bridge passen muss – so lassen sich zwei Keypads mit demselben Event-Typ unterscheiden. Für jedes Paar Keypad × Person bis zu 3 Zielschlösser und eine Aktion (Öffnen / Entriegeln / Verriegeln) für alle. Was das Credential einer Person auslöst, hängt also davon ab, *welches Keypad* sie erkannt hat (z. B. öffnet das Tor-Keypad Tor + Haustür zusammen, das Haustür-Keypad nur die Haustür).
-- **Ein Credential-Raster.** Für jedes Paar (Methode, Slot) – 4 Methoden × 6 Slots – wählt ein Dropdown, zu welcher der 6 Personen es gehört. Ebenfalls für alle Keypads gemeinsam: Wer auf einem zweiten Keypad im selben Slot angelernt wird, braucht hier keine weitere Einstellung.
+- **Ein Credential-Raster.** Für jedes Paar (Methode, Slot) – 5 Methoden × 6 Slots (`palm` = Handvene) – wählt ein Dropdown, zu welcher der 6 Personen es gehört. Ebenfalls für alle Keypads gemeinsam: Wer auf einem zweiten Keypad im selben Slot angelernt wird, braucht hier keine weitere Einstellung.
 
 Bei jedem Entriegeln-/Verriegeln-/Klingel-Event ermittelt die Integration die Person, schreibt den Zugriff ins Logbuch, sendet eine Push-Meldung (falls eingerichtet) und führt – wenn der Schalter der Person an ist – die Schlossaktion aus, die *für diese Person an genau diesem Keypad* eingestellt ist, plus das optionale Skript der Person. Protokolliert wird immer, unabhängig vom Schalter: Wer jemanden abschaltet (die Putzhilfe zwischen den Terminen, ein Kind mit Gartentor-Verbot), verliert also keine Zugriffshistorie. Ein Event, dessen `source_id` zu keinem Keypad passt, wird trotzdem protokolliert und gemeldet – nur ohne Schlossaktion.
 
-**Bewusst nicht dynamisch.** Sechs Personen, zwei Keypads, vier Methoden, sechs Slots, je drei Schlösser – fest. Kein „weitere Person/weiteres Keypad hinzufügen“-Dialog, der gepflegt werden muss. Wer mehr braucht, erhöht die Konstanten in `const.py`; es skaliert genauso.
+**Bewusst nicht dynamisch.** Sechs Personen, zwei Keypads, fünf Methoden, sechs Slots, je drei Schlösser – fest. Kein „weitere Person/weiteres Keypad hinzufügen“-Dialog, der gepflegt werden muss. Wer mehr braucht, erhöht die Konstanten in `const.py`; es skaliert genauso.
 
 **Namen sind statisch** („Person 1 Name“, „Keypad 1 Person 1 Schloss 1“ …) statt dem aktuellen Namen der Person zu folgen – sonst wäre ausgerechnet das Feld, in dem man den Namen *setzt*, das einzige, dessen Beschriftung sich nie anpasst, und damit schwer zu finden. Der eingegebene Name erscheint als *Wert* dieser Entität, nicht in der Beschriftung aller anderen.
 
@@ -54,6 +54,9 @@ Den Ordner `custom_components/keypad_router` nach `config/custom_components/` ko
    - **Keypad N Quelle-ID** (Text) – eine kurze ID (z. B. `tor`, `haustuer`). Denselben Text in der YAML dieser Bridge als `source_id` in den Events `on_unlock`/`on_lock`/`on_doorbell` eintragen (siehe Beispiel unten). So unterscheidet der Router zwei Keypads, die denselben Event-Typ feuern.
    - **Keypad N Person M Schloss 1/2/3** (Auswahl) – bis zu drei Schlösser, die *dieses Keypad* auslöst, wenn es Person M erkennt.
    - **Keypad N Person M Aktion** (Auswahl) – Öffnen / Entriegeln / Verriegeln, gilt für alle oben gewählten Schlösser dieses Paars.
+   - **Tür-Sensor 1–4 Schloss / Sensor** (Auswahl, optional) – ordnet einem Schloss seinen Türkontakt zu. Vor jeder Ent- oder Verriegelung muss die Tür geschlossen sein; ist sie offen, wird die Aktion übersprungen und protokolliert. Ohne Zuordnung wird ein Tür-`binary_sensor` am Gerät des Schlosses automatisch erkannt. „— Deaktiviert —“ schaltet die Prüfung für dieses Schloss ab.
+   - **Scharf-schalten-Knopf** (Auswahl, optional) – ein Knopf (z. B. „Scharf schalten“), der 3 Sekunden nach jedem Zugriff gedrückt wird. Ohne Auswahl wird er über den Namen erkannt (`scharf_schalten`, `rearm`).
+   - **Keypad N Klingel** (Knopf) – löst denselben Weg aus wie ein echter Klingeldruck, zum Testen von Meldungen und Automationen direkt vom Dashboard.
 
 <img src="docs/images/device-page.svg" alt="Ausschnitt der Geräteseite: Personen-, Keypad- und Credential-Entitäten" width="460">
 

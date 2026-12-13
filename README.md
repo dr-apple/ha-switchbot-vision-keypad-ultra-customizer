@@ -21,7 +21,7 @@ event with a `method` and a credential `index` on unlock works.
 ## Why
 
 Bridges like switchbot-keypad-bridge fire an event per unlock with a
-`method` (`pin` / `nfc` / `fingerprint` / `face`) and a credential `index`.
+`method` (`pin` / `nfc` / `fingerprint` / `face` / `palm`) and a credential `index`.
 That index is **per method** — face slot `0` and fingerprint slot `0` are two
 different physical credentials that happen to share a number. Mapping that
 directly to "who unlocked" with a flat list of helpers gets confusing fast.
@@ -41,7 +41,7 @@ on the device page, nothing hidden behind a settings dialog:
   property of *which keypad* recognized them, not of the person alone (e.g.
   the gate keypad can open gate+front door together, while the front-door
   keypad only opens the front door).
-- **A credential grid.** For every (method, slot) pair — 4 methods × 6 slots
+- **A credential grid.** For every (method, slot) pair — 5 methods × 6 slots
   — a dropdown picks which of the 6 persons it belongs to. Shared across
   keypads too, so enrolling the same person in the same slot number on a
   second keypad needs no extra configuration here.
@@ -55,7 +55,7 @@ off (a cleaner between visits, a kid grounded from the garden gate) never
 loses access history. An event whose `source_id` matches no configured
 keypad is still logged and notified, just with no lock action taken.
 
-**Deliberately not dynamic.** Six persons, two keypads, four methods, six
+**Deliberately not dynamic.** Six persons, two keypads, five methods, six
 slots, three locks each — fixed. No "add another person/keypad" flow to
 maintain. If you need more, raise the constants in `const.py` and it scales
 the same way.
@@ -109,6 +109,16 @@ folder and restart Home Assistant.
    - **Keypad N Person M Aktion** (select) — Öffnen / Entriegeln /
      Verriegeln, applied to every lock configured above for that
      keypad+person pair.
+   - **Door sensor 1–4 Lock / Sensor** (selects, optional) — maps a lock to
+     its door contact. Before an unlock or lock action runs, the door must
+     read closed; if it is open, the action is skipped and logged. Without a
+     mapping, a `door` binary sensor on the lock's own device is detected
+     automatically. "— Deaktiviert —" turns the check off for that lock.
+   - **Rearm button** (select, optional) — a button entity (e.g. "Scharf
+     schalten") pressed 3 seconds after each access event. Detected by name
+     (`scharf_schalten`, `rearm`) when not set.
+   - **Keypad N Klingel** (button) — fires the same doorbell path as a real
+     press, so you can test notifications and automations from the dashboard.
 
 <img src="docs/images/device-page.svg" alt="Device page excerpt: person, keypad and credential-grid entities" width="460">
 

@@ -7,6 +7,7 @@
 ![SwitchBot Vision Keypad Ultra Customizer](docs/images/banner.svg)
 
 [![YouTube](https://img.shields.io/badge/YouTube-Video-FF0000?logo=youtube&logoColor=white)](https://youtu.be/1LIOSzhjLFM) Video: Einrichtung und Überblick (Deutsch, 7:39 min)
+[![YouTube](https://img.shields.io/badge/YouTube-Video-FF0000?logo=youtube&logoColor=white)](https://youtu.be/uthgJpB7Axs) Explainer video (German, 3:23 min)
 
 A small Home Assistant integration that sits between a keypad bridge (e.g.
 [switchbot-keypad-bridge](https://github.com/dr-apple/switchbot-keypad-bridge))

@@ -119,6 +119,10 @@ folder and restart Home Assistant.
      mapping, a `door` binary sensor on the lock's own device is detected
      automatically. "— Deaktiviert —" turns the check off for that lock. If neither
      a mapping nor such a sensor exists, no door condition applies.
+     The sensor list only offers door, gate and window contacts (device class
+     door, garage door, opening or window, or a matching name) and sensors
+     whose state reads open/closed. Is yours missing? Set its *Show as* to
+     "Door" in the entity settings, then reload the integration.
    - **Rearm button** (select, optional) — a button entity (e.g. "Scharf
      schalten") pressed 3 seconds after each access event. Detected by name
      (`scharf_schalten`, `rearm`) when not set.

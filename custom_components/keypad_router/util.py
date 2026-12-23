@@ -12,6 +12,10 @@ from .const import (
     CONF_REARM_BUTTON,
     DOMAIN,
     INTEGRATION_TITLE,
+    DOOR_SENSOR_DEVICE_CLASSES,
+    DOOR_SENSOR_NAME_HINTS,
+    DOOR_SENSOR_NAME_PARTS,
+    DOOR_SENSOR_STATE_WORDS,
     REARM_BUTTON_HINTS,
 )
 
@@ -72,3 +76,19 @@ def keypad_device_info(
     if main is not None:
         info["via_device_id"] = main.id
     return info
+
+
+def is_door_sensor_candidate(
+    entity_id: str, state: str, device_class: str | None
+) -> bool:
+    """Return whether an entity can sensibly tell a door/gate is open."""
+    domain, _, object_id = entity_id.partition(".")
+    if domain == "sensor":
+        return state.strip().lower() in DOOR_SENSOR_STATE_WORDS
+    if domain != "binary_sensor":
+        return False
+    if device_class:
+        return device_class in DOOR_SENSOR_DEVICE_CLASSES
+    return not DOOR_SENSOR_NAME_PARTS.isdisjoint(object_id.split("_")) or any(
+        hint in object_id for hint in DOOR_SENSOR_NAME_HINTS
+    )

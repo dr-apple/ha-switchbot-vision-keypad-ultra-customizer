@@ -99,6 +99,18 @@ DISABLED_OPTION = "— Deaktiviert (keine Prüfung) —"
 DOOR_OPEN_VALUES = {"on", "open", "offen", "auf"}
 DOOR_CLOSED_VALUES = {"off", "closed", "geschlossen", "zu"}
 
+# What the "Türsensor N Sensor" selects offer. Listing every sensor of the
+# system would make each of them carry thousands of options (hundreds of KB
+# in the state and in the entity registry). A contact that is missing from
+# the list shows up once its device class is set to e.g. "Door".
+DOOR_SENSOR_DEVICE_CLASSES = {"door", "garage_door", "opening", "window"}
+# Name parts that let a binary_sensor without a device class through.
+DOOR_SENSOR_NAME_PARTS = {"tur", "tuer", "tor", "door", "gate", "garage", "reed"}
+DOOR_SENSOR_NAME_HINTS = ("haustur", "haustuer", "kontakt", "contact")
+# Plain sensors: only the unmistakable words, "on"/"off" would let far too
+# many unrelated sensors in.
+DOOR_SENSOR_STATE_WORDS = (DOOR_OPEN_VALUES | DOOR_CLOSED_VALUES) - {"on", "off"}
+
 UNKNOWN_PERSON_LABEL = "Unbekannt"
 
 NONE_OPTION = "— keine —"

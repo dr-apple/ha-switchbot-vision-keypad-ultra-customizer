@@ -48,7 +48,12 @@ from .const import (
     SLOT_KEYS,
     UNASSIGNED_OPTION,
 )
-from .util import keypad_device_info, main_device_info, resolve_rearm_button
+from .util import (
+    is_door_sensor_candidate,
+    keypad_device_info,
+    main_device_info,
+    resolve_rearm_button,
+)
 
 
 async def async_setup_entry(
@@ -87,6 +92,7 @@ def _person_display(entry: ConfigEntry, key: str) -> str:
 # attribute, which can list thousands of entities -- several times per
 # second, flooding the event bus and the recorder.
 OPTIONS_REFRESH_DELAY = 30
+STARTUP_REREAD_DELAY = 120
 
 
 class _DomainOptionsRefreshMixin:
@@ -425,9 +431,9 @@ class DoorSensorLockSelect(_BaseDoorSensorSelect):
 class DoorSensorSensorSelect(_BaseDoorSensorSelect):
     """The door/gate sensor to check for this slot's lock.
 
-    Lists both `binary_sensor` entities (on/off) and plain `sensor`
-    entities whose state is a recognized open/closed word -- e.g. a
-    template sensor exposing "Offen"/"Geschlossen" -- since not every
+    Lists door/gate/window contacts among the `binary_sensor` entities
+    (on/off) and plain `sensor` entities whose state is a recognized
+    open/closed word -- e.g. a template sensor exposing "Offen"/"Geschlossen" -- since not every
     door/gate contact is modeled as a binary_sensor. Also offers
     "Deaktiviert" to turn the closed-door check off entirely for that lock
     -- needed when the only available sensor (e.g. a lock's built-in door
@@ -440,6 +446,22 @@ class DoorSensorSensorSelect(_BaseDoorSensorSelect):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, slot: str) -> None:
         super().__init__(hass, entry, slot)
         self._attr_unique_id = f"{entry.entry_id}_door_sensor_{slot}_sensor"
+        self._seen: set[str] = set()
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+
+        # Template sensors often get their real state only after startup, and
+        # that is no "entity added" event: look once more a little later.
+        @callback
+        def _reread(_now) -> None:
+            current = self.hass.states.get(self.entity_id)
+            if current and list(current.attributes.get("options", [])) != self.options:
+                self.async_write_ha_state()
+
+        self.async_on_remove(
+            async_call_later(self.hass, STARTUP_REREAD_DELAY, _reread)
+        )
 
     @property
     def name(self) -> str:
@@ -447,13 +469,19 @@ class DoorSensorSensorSelect(_BaseDoorSensorSelect):
 
     @property
     def options(self) -> list[str]:
-        sensors = sorted(
-            {
-                *self.hass.states.async_entity_ids("binary_sensor"),
-                *self.hass.states.async_entity_ids("sensor"),
-            }
-        )
-        return [NONE_OPTION, DISABLED_OPTION, *sensors]
+        for state in self.hass.states.async_all(("binary_sensor", "sensor")):
+            if is_door_sensor_candidate(
+                state.entity_id, state.state, state.attributes.get("device_class")
+            ):
+                self._seen.add(state.entity_id)
+        # A plain sensor is recognized by its state, so one that is briefly
+        # unavailable must not drop out: keep what was seen while it exists.
+        sensors = {e for e in self._seen if self.hass.states.get(e) is not None}
+        # The configured sensor always stays selectable, whatever it looks like.
+        chosen = self._mapping().get(CONF_DOOR_SENSOR_SENSOR)
+        if chosen and chosen != DOOR_SENSOR_DISABLED:
+            sensors.add(chosen)
+        return [NONE_OPTION, DISABLED_OPTION, *sorted(sensors)]
 
     @property
     def current_option(self) -> str | None:
